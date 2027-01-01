@@ -15,6 +15,7 @@ final class Api {
 
     /** Sambungan putus di tengah jalan sering terjadi di HP, jadi dicoba sampai tiga kali. */
     static Result send(String key, String body) {
+        key = key.trim();
         Result r = once(key, body);
         for (int i = 1; i < 3 && r.status == 0; i++) {
             try { Thread.sleep(2000L * i); } catch (InterruptedException e) { break; }
@@ -58,6 +59,9 @@ final class Api {
                 if (text == null) return new Result(422, "Gemini tidak memberi balasan (mungkin diblokir filternya)");
             }
             return new Result(code, text);
+        } catch (java.net.SocketTimeoutException e) {
+            // tidak diulang: mengulang hanya membuat "mengetik" makin lama
+            return new Result(-1, "Server terlalu lama menjawab, coba lagi");
         } catch (Exception e) {
             return new Result(0, String.valueOf(e.getMessage()));
         } finally {

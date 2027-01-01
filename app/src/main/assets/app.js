@@ -88,7 +88,7 @@ const av = c => `<div class="av" ${c.avatar ? `style="background-image:url(${c.a
 const pending = {};
 window.onApi = (id, status, body) => { const p = pending[id]; delete pending[id]; if (p) p(status, body); };
 function ask(c, system, messages) {
-  const key = c.apiKey || state.settings.apiKey;
+  const key = (c.apiKey || state.settings.apiKey).trim();
   if (!key) return Promise.reject(new Error('API key belum diisi (Pengaturan)'));
   const body = JSON.stringify({ model: c.model || state.settings.model, max_tokens: 2000, system, messages });
   return new Promise((ok, no) => {
@@ -97,7 +97,7 @@ function ask(c, system, messages) {
       if (status !== 200) {
         let why = res;
         try { why = JSON.parse(res).error.message; } catch (e) {}
-        return no(new Error(status ? `Error ${status}: ${why}` : 'Tidak ada koneksi: ' + why));
+        return no(new Error(status > 0 ? `Error ${status}: ${why}` : status < 0 ? why : 'Tidak ada koneksi: ' + why));
       }
       ok(JSON.parse(res).content.filter(b => b.type === 'text').map(b => b.text).join('').trim());
     };
@@ -232,6 +232,9 @@ function drawMessages() {
     html += bubble(m);
   }
   if (c.error) html += `<div class="day">⚠️ ${esc(c.error)}<br><button data-a="retry"><u>Coba lagi</u></button></div>`;
+  const last = c.msgs[c.msgs.length - 1];
+  // pesan yang belum terbalas karena aplikasi sempat tertutup
+  if (!c.error && !busy[c.id] && last && last.from === 'me' && Date.now() - last.t > 5000) html += `<div class="day">Belum dibalas · <button data-a="retry"><u>Minta balasan</u></button></div>`;
   box.innerHTML = html;
   $('#status').textContent = busy[c.id] ? 'mengetik…' : c.proactive ? 'bisa chat duluan' : '';
   box.scrollTop = box.scrollHeight;
@@ -370,6 +373,7 @@ document.addEventListener('input', e => {
   }
 });
 
+window.addEventListener('resize', () => { const box = $('#msgs'); if (box) box.scrollTop = box.scrollHeight; });
 load(); render(); drainInbox();
 if (native) { const id = native.startContact(); if (id) openChat(id); }
 setInterval(drainInbox, 3000);
