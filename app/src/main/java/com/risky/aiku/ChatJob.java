@@ -62,7 +62,7 @@ public class ChatJob extends JobService {
                 + "Kalau ada, tulis pesannya saja, pendek. Pisahkan dengan ||| kalau mau jadi dua bubble.";
 
         JSONObject body = new JSONObject()
-                .put("model", who.optString("model").isEmpty() ? s.optString("model", "claude-sonnet-5-6") : who.optString("model"))
+                .put("model", who.optString("model").isEmpty() ? s.optString("model", "gemini-flash-latest") : who.optString("model"))
                 .put("max_tokens", 2000).put("system", system)
                 .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", ask)));
         Api.Result res = Api.send(key, body.toString());

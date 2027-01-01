@@ -4,7 +4,7 @@ const native = window.Native || null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-const MODELS = [['claude-haiku-5-5', 'Haiku (paling hemat)'], ['claude-sonnet-5-6', 'Sonnet (seimbang)'], ['claude-opus-5-6', 'Opus (paling mahal)']];
+const MODELS = [['gemini-flash-latest', 'Gemini Flash (ada kuota gratis)'], ['gemini-3.5-flash-lite', 'Gemini Flash-Lite (gratis, ringan)'], ['claude-haiku-5-5', 'Haiku (paling hemat)'], ['claude-sonnet-5-6', 'Sonnet (seimbang)'], ['claude-opus-5-6', 'Opus (paling mahal)']];
 const STYLES = ['polos', 'kucing', 'robot', 'gadis', 'anime', 'kelinci', 'horor', 'awan', 'galaksi', 'piksel'];
 const FREQ = [[1, 'Jarang (±1 per hari)'], [3, 'Sedang (±3 per hari)'], [6, 'Sering (±6 per hari)'], [0, 'Mati']];
 const GIFTS = { bunga: '🌹', cokelat: '🍫', kopi: '☕', hati: '💝', kado: '🎁', bintang: '🌟', kue: '🎂', boneka: '🧸' };
@@ -24,7 +24,7 @@ const STICKERS = {
 };
 
 const DEFAULTS = {
-  settings: { apiKey: '', model: 'claude-sonnet-5-6', userName: '', perDay: 3, quietStart: 22, quietEnd: 7,
+  settings: { apiKey: '', model: 'gemini-flash-latest', userName: '', perDay: 3, quietStart: 22, quietEnd: 7,
     accent: '#6c5ce7', bg: '#0f1017', me: '#6c5ce7', them: '#262938', meA: 100, themA: 100, style: 'polos', wallpaper: '' },
   contacts: []
 };
@@ -282,7 +282,7 @@ function drawSettings() {
   const hours = Array.from({ length: 24 }, (_, i) => [i, String(i).padStart(2, '0') + '.00']);
   const custom = !FREQ.some(f => f[0] === s.perDay);
   $('#app').innerHTML = head('Pengaturan') + `<div class="scroll form">
-  <h3>Koneksi</h3>${field('API key Claude', 'apiKey', s.apiKey, 'password')}
+  <h3>Koneksi</h3>${field('API key (Gemini atau Claude)', 'apiKey', s.apiKey, 'password')}
   <label>Model</label><select data-k="model">${options(MODELS, s.model)}</select>
   ${field('Nama panggilanmu', 'userName', s.userName)}
   <h3>Chat duluan</h3><label>Seberapa sering (total semua kontak)</label>

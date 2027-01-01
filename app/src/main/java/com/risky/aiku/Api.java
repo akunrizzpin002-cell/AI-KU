@@ -16,14 +16,23 @@ final class Api {
     static Result send(String key, String body) {
         HttpURLConnection h = null;
         try {
-            h = (HttpURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
+            boolean claude = key.startsWith("sk-ant-");
+            org.json.JSONObject req = claude ? null : new org.json.JSONObject(body);
+            String url = claude ? "https://api.anthropic.com/v1/messages"
+                    : "https://generativelanguage.googleapis.com/v1beta/models/" + Gemini.model(req) + ":generateContent";
+            if (claude && body.contains("\"model\":\"gemini")) {
+                body = new org.json.JSONObject(body).put("model", "claude-haiku-5-5").toString();
+            } else if (!claude) body = Gemini.request(req);
+            h = (HttpURLConnection) new URL(url).openConnection();
             h.setRequestMethod("POST");
             h.setConnectTimeout(20000);
             h.setReadTimeout(120000);
             h.setDoOutput(true);
             h.setRequestProperty("content-type", "application/json");
-            h.setRequestProperty("x-api-key", key);
-            h.setRequestProperty("anthropic-version", "2023-06-01");
+            if (claude) {
+                h.setRequestProperty("x-api-key", key);
+                h.setRequestProperty("anthropic-version", "2023-06-01");
+            } else h.setRequestProperty("x-goog-api-key", key);
             try (OutputStream o = h.getOutputStream()) { o.write(body.getBytes(StandardCharsets.UTF_8)); }
             int code = h.getResponseCode();
             InputStream in = code < 400 ? h.getInputStream() : h.getErrorStream();
@@ -32,7 +41,12 @@ final class Api {
                 byte[] buf = new byte[8192];
                 for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
             }
-            return new Result(code, new String(out.toByteArray(), StandardCharsets.UTF_8));
+            String text = new String(out.toByteArray(), StandardCharsets.UTF_8);
+            if (!claude && code == 200) {
+                text = Gemini.response(text);
+                if (text == null) return new Result(422, "Gemini tidak memberi balasan (mungkin diblokir filternya)");
+            }
+            return new Result(code, text);
         } catch (Exception e) {
             return new Result(0, String.valueOf(e.getMessage()));
         } finally {
