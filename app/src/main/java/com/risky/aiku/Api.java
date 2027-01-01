@@ -13,7 +13,17 @@ final class Api {
         Result(int s, String b) { status = s; body = b; }
     }
 
+    /** Sambungan putus di tengah jalan sering terjadi di HP, jadi dicoba sampai tiga kali. */
     static Result send(String key, String body) {
+        Result r = once(key, body);
+        for (int i = 1; i < 3 && r.status == 0; i++) {
+            try { Thread.sleep(2000L * i); } catch (InterruptedException e) { break; }
+            r = once(key, body);
+        }
+        return r;
+    }
+
+    private static Result once(String key, String body) {
         HttpURLConnection h = null;
         try {
             boolean claude = key.startsWith("sk-ant-");
@@ -26,7 +36,8 @@ final class Api {
             h = (HttpURLConnection) new URL(url).openConnection();
             h.setRequestMethod("POST");
             h.setConnectTimeout(20000);
-            h.setReadTimeout(120000);
+            h.setReadTimeout(60000);
+            h.setRequestProperty("connection", "close");
             h.setDoOutput(true);
             h.setRequestProperty("content-type", "application/json");
             if (claude) {

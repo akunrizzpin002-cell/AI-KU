@@ -34,7 +34,9 @@ final class Gemini {
                 .put("system_instruction", new JSONObject().put("parts",
                         new JSONArray().put(new JSONObject().put("text", claude.optString("system")))))
                 .put("contents", contents)
-                .put("generationConfig", new JSONObject().put("maxOutputTokens", 8000))
+                .put("generationConfig", new JSONObject().put("maxOutputTokens", 8000)
+                        // berpikir singkat supaya balasan chat cepat sampai
+                        .put("thinkingConfig", new JSONObject().put("thinkingLevel", "low")))
                 .toString();
     }
 
